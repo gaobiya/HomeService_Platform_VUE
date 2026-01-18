@@ -20,6 +20,14 @@
             <i class="el-icon-document"></i>
             <span>订单管理</span>
           </el-menu-item>
+          <el-menu-item index="/users">
+            <i class="el-icon-user"></i>
+            <span>用户管理</span>
+          </el-menu-item>
+          <el-menu-item index="/profile">
+            <i class="el-icon-user-solid"></i>
+            <span>个人中心</span>
+          </el-menu-item>
         </el-menu>
       </el-aside>
       <el-main class="layout-main">

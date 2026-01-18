@@ -21,3 +21,56 @@ export function getUserInfo(userId) {
     params: { userId }
   })
 }
+
+/**
+ * 获取用户列表
+ */
+export function getUserList(role, keyword) {
+  return request({
+    url: '/user/list',
+    method: 'get',
+    params: { role, keyword }
+  })
+}
+
+/**
+ * 获取用户详情
+ */
+export function getUserDetail(userId) {
+  return request({
+    url: `/user/${userId}`,
+    method: 'get'
+  })
+}
+
+/**
+ * 更新用户信息
+ */
+export function updateUserInfo(userInfo) {
+  return request({
+    url: '/user/update',
+    method: 'put',
+    data: userInfo
+  })
+}
+
+/**
+ * 删除用户
+ */
+export function deleteUser(userId) {
+  return request({
+    url: `/user/${userId}`,
+    method: 'delete'
+  })
+}
+
+/**
+ * 修改密码
+ */
+export function changePassword(passwordData) {
+  return request({
+    url: '/user/change-password',
+    method: 'put',
+    data: passwordData
+  })
+}

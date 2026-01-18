@@ -11,6 +11,17 @@ export function getPendingOrders() {
 }
 
 /**
+ * 获取所有订单列表（支持按状态筛选）
+ */
+export function getAllOrders(status) {
+  return request({
+    url: '/order/list/all',
+    method: 'get',
+    params: status ? { status } : {}
+  })
+}
+
+/**
  * 获取订单详情
  */
 export function getOrderDetail(orderId) {

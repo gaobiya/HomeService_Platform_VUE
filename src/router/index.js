@@ -4,6 +4,8 @@ import Login from '../views/Login.vue'
 import Layout from '../views/Layout.vue'
 import OrderList from '../views/OrderList.vue'
 import OrderDetail from '../views/OrderDetail.vue'
+import UserManagement from '../views/UserManagement.vue'
+import Profile from '../views/Profile.vue'
 
 Vue.use(VueRouter)
 
@@ -29,6 +31,18 @@ const routes = [
         name: 'OrderDetail',
         component: OrderDetail,
         meta: { title: '订单详情' }
+      },
+      {
+        path: 'users',
+        name: 'UserManagement',
+        component: UserManagement,
+        meta: { title: '用户管理' }
+      },
+      {
+        path: 'profile',
+        name: 'Profile',
+        component: Profile,
+        meta: { title: '个人中心' }
       }
     ]
   }

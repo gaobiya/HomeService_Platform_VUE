@@ -5,6 +5,16 @@
       <el-button type="primary" @click="loadOrders">刷新</el-button>
     </div>
     
+    <!-- 订单状态Tab -->
+    <el-tabs v-model="activeTab" @tab-click="handleTabClick">
+      <el-tab-pane label="全部订单" name="all"></el-tab-pane>
+      <el-tab-pane label="待审核" name="PENDING"></el-tab-pane>
+      <el-tab-pane label="已审核待派单" name="APPROVED"></el-tab-pane>
+      <el-tab-pane label="进行中" name="IN_PROGRESS"></el-tab-pane>
+      <el-tab-pane label="已完成" name="COMPLETED"></el-tab-pane>
+      <el-tab-pane label="已取消" name="CANCELLED"></el-tab-pane>
+    </el-tabs>
+    
     <el-table :data="orderList" v-loading="loading" stripe>
       <el-table-column prop="id" label="订单ID" width="100"></el-table-column>
       <el-table-column prop="serviceType" label="服务类型" width="120">
@@ -45,7 +55,7 @@
             驳回
           </el-button>
           <el-button 
-            v-if="scope.row.status === 'PENDING'"
+            v-if="scope.row.status === 'PENDING' || scope.row.status === 'APPROVED'"
             size="small" 
             type="primary" 
             @click="handleAssign(scope.row.id)"
@@ -72,12 +82,13 @@
 </template>
 
 <script>
-import { getPendingOrders, reviewOrder, assignOrder } from '../api/order'
+import { getAllOrders, reviewOrder, assignOrder } from '../api/order'
 
 export default {
   name: 'OrderList',
   data() {
     return {
+      activeTab: 'all',
       orderList: [],
       loading: false,
       assignDialogVisible: false,
@@ -91,9 +102,14 @@ export default {
     this.loadOrders()
   },
   methods: {
+    handleTabClick(tab) {
+      this.activeTab = tab.name
+      this.loadOrders()
+    },
     loadOrders() {
       this.loading = true
-      getPendingOrders()
+      const status = this.activeTab === 'all' ? null : this.activeTab
+      getAllOrders(status)
         .then(response => {
           if (response.code === 200) {
             this.orderList = response.data || []
@@ -101,6 +117,7 @@ export default {
         })
         .catch(error => {
           console.error('加载订单失败:', error)
+          this.$message.error('加载订单失败')
         })
         .finally(() => {
           this.loading = false
@@ -161,6 +178,7 @@ export default {
     getStatusName(status) {
       const map = {
         'PENDING': '待审核',
+        'APPROVED': '已审核待派单',
         'IN_PROGRESS': '进行中',
         'COMPLETED': '已完成',
         'CANCELLED': '已取消'
@@ -170,6 +188,7 @@ export default {
     getStatusType(status) {
       const map = {
         'PENDING': 'warning',
+        'APPROVED': 'info',
         'IN_PROGRESS': 'primary',
         'COMPLETED': 'success',
         'CANCELLED': 'info'
