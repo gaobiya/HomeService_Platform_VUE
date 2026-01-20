@@ -67,6 +67,18 @@
       </el-table-column>
     </el-table>
     
+    <!-- 分页组件 -->
+    <el-pagination
+      @size-change="handleSizeChange"
+      @current-change="handleCurrentChange"
+      :current-page="pageNum"
+      :page-sizes="[10, 20, 50, 100]"
+      :page-size="pageSize"
+      layout="total, sizes, prev, pager, next, jumper"
+      :total="total"
+      style="margin-top: 20px; text-align: right;"
+    ></el-pagination>
+    
     <!-- 派单对话框 -->
     <el-dialog title="派单" :visible.sync="assignDialogVisible" width="400px">
       <el-form>
@@ -103,7 +115,7 @@
 </template>
 
 <script>
-import { getAllOrders, reviewOrder, assignOrder } from '../api/order'
+import { getAllOrdersPage, reviewOrder, assignOrder } from '../api/order'
 import { getUserList } from '../api/user'
 
 export default {
@@ -119,7 +131,10 @@ export default {
         workerId: null
       },
       workerList: [],
-      loadingWorkers: false
+      loadingWorkers: false,
+      pageNum: 1,
+      pageSize: 10,
+      total: 0
     }
   },
   mounted() {
@@ -128,15 +143,17 @@ export default {
   methods: {
     handleTabClick(tab) {
       this.activeTab = tab.name
+      this.pageNum = 1
       this.loadOrders()
     },
     loadOrders() {
       this.loading = true
       const status = this.activeTab === 'all' ? null : this.activeTab
-      getAllOrders(status)
+      getAllOrdersPage(status, this.pageNum, this.pageSize)
         .then(response => {
-          if (response.code === 200) {
-            this.orderList = response.data || []
+          if (response.code === 200 && response.data) {
+            this.orderList = response.data.records || []
+            this.total = response.data.total || 0
           }
         })
         .catch(error => {
@@ -146,6 +163,15 @@ export default {
         .finally(() => {
           this.loading = false
         })
+    },
+    handleSizeChange(val) {
+      this.pageSize = val
+      this.pageNum = 1
+      this.loadOrders()
+    },
+    handleCurrentChange(val) {
+      this.pageNum = val
+      this.loadOrders()
     },
     viewDetail(orderId) {
       this.$router.push(`/order/${orderId}`)

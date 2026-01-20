@@ -22,6 +22,17 @@ export function getAllOrders(status) {
 }
 
 /**
+ * 获取所有订单列表（分页，支持按状态筛选）
+ */
+export function getAllOrdersPage(status, pageNum, pageSize) {
+  return request({
+    url: '/order/list/all/page',
+    method: 'get',
+    params: { status, pageNum, pageSize }
+  })
+}
+
+/**
  * 获取订单详情
  */
 export function getOrderDetail(orderId) {

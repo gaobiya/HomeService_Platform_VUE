@@ -34,6 +34,17 @@ export function getUserList(role, keyword) {
 }
 
 /**
+ * 获取用户列表（分页）
+ */
+export function getUserListPage(role, keyword, pageNum, pageSize) {
+  return request({
+    url: '/user/list/page',
+    method: 'get',
+    params: { role, keyword, pageNum, pageSize }
+  })
+}
+
+/**
  * 获取用户详情
  */
 export function getUserDetail(userId) {

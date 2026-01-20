@@ -51,6 +51,18 @@
       </el-table-column>
     </el-table>
     
+    <!-- 分页组件 -->
+    <el-pagination
+      @size-change="handleSizeChange"
+      @current-change="handleCurrentChange"
+      :current-page="pageNum"
+      :page-sizes="[10, 20, 50, 100]"
+      :page-size="pageSize"
+      layout="total, sizes, prev, pager, next, jumper"
+      :total="total"
+      style="margin-top: 20px; text-align: right;"
+    ></el-pagination>
+    
     <!-- 用户详情/编辑对话框 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="500px">
       <el-form :model="currentUser" label-width="100px">
@@ -79,7 +91,7 @@
 </template>
 
 <script>
-import { getUserList, updateUserInfo, deleteUser } from '../api/user'
+import { getUserListPage, updateUserInfo, deleteUser } from '../api/user'
 
 export default {
   name: 'UserManagement',
@@ -92,7 +104,10 @@ export default {
       dialogVisible: false,
       dialogTitle: '用户详情',
       currentUser: {},
-      saving: false
+      saving: false,
+      pageNum: 1,
+      pageSize: 10,
+      total: 0
     }
   },
   mounted() {
@@ -101,10 +116,11 @@ export default {
   methods: {
     loadUsers() {
       this.loading = true
-      getUserList(this.filterRole || null, this.searchKeyword || null)
+      getUserListPage(this.filterRole || null, this.searchKeyword || null, this.pageNum, this.pageSize)
         .then(response => {
-          if (response.code === 200) {
-            this.userList = response.data || []
+          if (response.code === 200 && response.data) {
+            this.userList = response.data.records || []
+            this.total = response.data.total || 0
           }
         })
         .catch(error => {
@@ -116,6 +132,16 @@ export default {
         })
     },
     handleSearch() {
+      this.pageNum = 1
+      this.loadUsers()
+    },
+    handleSizeChange(val) {
+      this.pageSize = val
+      this.pageNum = 1
+      this.loadUsers()
+    },
+    handleCurrentChange(val) {
+      this.pageNum = val
       this.loadUsers()
     },
     viewDetail(user) {
