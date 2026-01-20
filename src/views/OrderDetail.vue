@@ -84,7 +84,8 @@ export default {
         'APPROVED': '已审核待派单',
         'IN_PROGRESS': '进行中',
         'COMPLETED': '已完成',
-        'CANCELLED': '已取消'
+        'CANCELLED': '已取消',
+        'REJECTED': '已驳回'
       }
       return map[status] || status
     },
@@ -94,7 +95,8 @@ export default {
         'APPROVED': 'info',
         'IN_PROGRESS': 'primary',
         'COMPLETED': 'success',
-        'CANCELLED': 'info'
+        'CANCELLED': 'info',
+        'REJECTED': 'danger'
       }
       return map[status] || ''
     },

@@ -13,6 +13,7 @@
       <el-tab-pane label="进行中" name="IN_PROGRESS"></el-tab-pane>
       <el-tab-pane label="已完成" name="COMPLETED"></el-tab-pane>
       <el-tab-pane label="已取消" name="CANCELLED"></el-tab-pane>
+      <el-tab-pane label="已驳回" name="REJECTED"></el-tab-pane>
     </el-tabs>
     
     <el-table :data="orderList" v-loading="loading" stripe>
@@ -55,7 +56,7 @@
             驳回
           </el-button>
           <el-button 
-            v-if="scope.row.status === 'PENDING' || scope.row.status === 'APPROVED'"
+            v-if="scope.row.status === 'APPROVED'"
             size="small" 
             type="primary" 
             @click="handleAssign(scope.row.id)"
@@ -69,8 +70,28 @@
     <!-- 派单对话框 -->
     <el-dialog title="派单" :visible.sync="assignDialogVisible" width="400px">
       <el-form>
-        <el-form-item label="服务员ID">
-          <el-input v-model="assignForm.workerId" placeholder="留空则自动派单"></el-input>
+        <el-form-item label="选择服务员">
+          <el-select 
+            v-model="assignForm.workerId" 
+            placeholder="请选择服务员（留空则自动派单）" 
+            filterable
+            clearable
+            style="width: 100%"
+            :loading="loadingWorkers"
+          >
+            <el-option
+              v-for="worker in workerList"
+              :key="worker.id"
+              :label="`${worker.username} (ID: ${worker.id})`"
+              :value="worker.id"
+            >
+              <span style="float: left">{{ worker.username }}</span>
+              <span style="float: right; color: #8492a6; font-size: 13px">ID: {{ worker.id }}</span>
+            </el-option>
+          </el-select>
+          <div style="margin-top: 10px; color: #909399; font-size: 12px;">
+            提示：留空将自动派单给合适的服务员
+          </div>
         </el-form-item>
       </el-form>
       <div slot="footer">
@@ -83,6 +104,7 @@
 
 <script>
 import { getAllOrders, reviewOrder, assignOrder } from '../api/order'
+import { getUserList } from '../api/user'
 
 export default {
   name: 'OrderList',
@@ -95,7 +117,9 @@ export default {
       assignForm: {
         orderId: null,
         workerId: null
-      }
+      },
+      workerList: [],
+      loadingWorkers: false
     }
   },
   mounted() {
@@ -145,13 +169,33 @@ export default {
           })
           .catch(error => {
             console.error('审核失败:', error)
+            this.$message.error('审核失败')
           })
+      }).catch(() => {
+        // 用户点击取消，不需要做任何处理
       })
     },
     handleAssign(orderId) {
       this.assignForm.orderId = orderId
       this.assignForm.workerId = null
       this.assignDialogVisible = true
+      this.loadWorkers()
+    },
+    loadWorkers() {
+      this.loadingWorkers = true
+      getUserList('worker', null)
+        .then(response => {
+          if (response.code === 200) {
+            this.workerList = response.data || []
+          }
+        })
+        .catch(error => {
+          console.error('加载服务员列表失败:', error)
+          this.$message.error('加载服务员列表失败')
+        })
+        .finally(() => {
+          this.loadingWorkers = false
+        })
     },
     confirmAssign() {
       assignOrder(this.assignForm.orderId, this.assignForm.workerId || null)
@@ -181,7 +225,8 @@ export default {
         'APPROVED': '已审核待派单',
         'IN_PROGRESS': '进行中',
         'COMPLETED': '已完成',
-        'CANCELLED': '已取消'
+        'CANCELLED': '已取消',
+        'REJECTED': '已驳回'
       }
       return map[status] || status
     },
@@ -191,7 +236,8 @@ export default {
         'APPROVED': 'info',
         'IN_PROGRESS': 'primary',
         'COMPLETED': 'success',
-        'CANCELLED': 'info'
+        'CANCELLED': 'info',
+        'REJECTED': 'danger'
       }
       return map[status] || ''
     },
