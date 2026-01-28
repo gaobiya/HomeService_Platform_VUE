@@ -54,6 +54,17 @@ export function reviewOrder(orderId, approved) {
 }
 
 /**
+ * 获取可用于派单的服务员列表（包含评分）
+ */
+export function getAvailableWorkers(orderId, sortByRating = false) {
+  return request({
+    url: '/order/assign/workers',
+    method: 'get',
+    params: { orderId, sortByRating }
+  })
+}
+
+/**
  * 派单
  */
 export function assignOrder(orderId, workerId) {

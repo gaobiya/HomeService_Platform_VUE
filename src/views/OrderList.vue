@@ -80,8 +80,14 @@
     ></el-pagination>
     
     <!-- 派单对话框 -->
-    <el-dialog title="派单" :visible.sync="assignDialogVisible" width="400px">
+    <el-dialog title="派单" :visible.sync="assignDialogVisible" width="500px">
       <el-form>
+        <el-form-item label="排序方式">
+          <el-radio-group v-model="sortByRating" @change="loadWorkers">
+            <el-radio :label="false">默认排序</el-radio>
+            <el-radio :label="true">按评分从高到低</el-radio>
+          </el-radio-group>
+        </el-form-item>
         <el-form-item label="选择服务员">
           <el-select 
             v-model="assignForm.workerId" 
@@ -94,15 +100,26 @@
             <el-option
               v-for="worker in workerList"
               :key="worker.id"
-              :label="`${worker.username} (ID: ${worker.id})`"
+              :label="`${worker.username} - 评分: ${(worker.averageRating || 0).toFixed(1)}`"
               :value="worker.id"
             >
               <span style="float: left">{{ worker.username }}</span>
-              <span style="float: right; color: #8492a6; font-size: 13px">ID: {{ worker.id }}</span>
+              <span style="float: right; color: #8492a6; font-size: 13px">
+                <el-rate
+                  :value="worker.averageRating || 0"
+                  disabled
+                  show-score
+                  text-color="#ff9900"
+                  :score-template="`${(worker.averageRating || 0).toFixed(1)}`"
+                  style="display: inline-block; margin-right: 5px;"
+                ></el-rate>
+                <span v-if="worker.ratingCount > 0" style="color: #909399;">({{ worker.ratingCount }}条评价)</span>
+                <span v-else style="color: #c0c4cc;">(暂无评价)</span>
+              </span>
             </el-option>
           </el-select>
           <div style="margin-top: 10px; color: #909399; font-size: 12px;">
-            提示：留空将自动派单给合适的服务员
+            提示：留空将自动派单给评分最高且符合条件的服务员
           </div>
         </el-form-item>
       </el-form>
@@ -115,8 +132,7 @@
 </template>
 
 <script>
-import { getAllOrdersPage, reviewOrder, assignOrder } from '../api/order'
-import { getUserList } from '../api/user'
+import { getAllOrdersPage, reviewOrder, assignOrder, getAvailableWorkers } from '../api/order'
 
 export default {
   name: 'OrderList',
@@ -132,6 +148,7 @@ export default {
       },
       workerList: [],
       loadingWorkers: false,
+      sortByRating: false, // 是否按评分排序
       pageNum: 1,
       pageSize: 10,
       total: 0
@@ -204,15 +221,22 @@ export default {
     handleAssign(orderId) {
       this.assignForm.orderId = orderId
       this.assignForm.workerId = null
+      this.sortByRating = false
       this.assignDialogVisible = true
       this.loadWorkers()
     },
     loadWorkers() {
+      if (!this.assignForm.orderId) {
+        return
+      }
       this.loadingWorkers = true
-      getUserList('worker', null)
+      getAvailableWorkers(this.assignForm.orderId, this.sortByRating)
         .then(response => {
           if (response.code === 200) {
             this.workerList = response.data || []
+            if (this.workerList.length === 0) {
+              this.$message.warning('暂无符合条件的服务员（可能都不在可服务时间内）')
+            }
           }
         })
         .catch(error => {

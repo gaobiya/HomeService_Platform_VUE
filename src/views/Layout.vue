@@ -24,6 +24,10 @@
             <i class="el-icon-user"></i>
             <span>用户管理</span>
           </el-menu-item>
+          <el-menu-item index="/ratings">
+            <i class="el-icon-star-on"></i>
+            <span>评价管理</span>
+          </el-menu-item>
           <el-menu-item index="/profile">
             <i class="el-icon-user-solid"></i>
             <span>个人中心</span>

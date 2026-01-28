@@ -23,6 +23,16 @@
               {{ getStatusName(order.status) }}
             </el-tag>
           </el-descriptions-item>
+          <el-descriptions-item label="订单金额">
+            <span style="color: #1890FF; font-weight: bold; font-size: 16px;">
+              ¥{{ formatAmount(order.amount) }}
+            </span>
+          </el-descriptions-item>
+          <el-descriptions-item label="支付状态">
+            <el-tag :type="order.paid === 1 ? 'success' : 'warning'">
+              {{ order.paid === 1 ? '已支付' : '未支付' }}
+            </el-tag>
+          </el-descriptions-item>
           <el-descriptions-item label="服务说明" :span="2">
             {{ order.description || '无' }}
           </el-descriptions-item>
@@ -103,6 +113,10 @@ export default {
     formatDateTime(dateTime) {
       if (!dateTime) return ''
       return new Date(dateTime).toLocaleString('zh-CN')
+    },
+    formatAmount(amount) {
+      if (!amount && amount !== 0) return '0.00'
+      return parseFloat(amount).toFixed(2)
     }
   }
 }

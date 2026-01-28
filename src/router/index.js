@@ -6,6 +6,7 @@ import OrderList from '../views/OrderList.vue'
 import OrderDetail from '../views/OrderDetail.vue'
 import UserManagement from '../views/UserManagement.vue'
 import Profile from '../views/Profile.vue'
+import RatingList from '../views/RatingList.vue'
 
 Vue.use(VueRouter)
 
@@ -37,6 +38,12 @@ const routes = [
         name: 'UserManagement',
         component: UserManagement,
         meta: { title: '用户管理' }
+      },
+      {
+        path: 'ratings',
+        name: 'RatingList',
+        component: RatingList,
+        meta: { title: '评价管理' }
       },
       {
         path: 'profile',
