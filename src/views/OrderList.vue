@@ -10,6 +10,7 @@
       <el-tab-pane label="全部订单" name="all"></el-tab-pane>
       <el-tab-pane label="待审核" name="PENDING"></el-tab-pane>
       <el-tab-pane label="已审核待派单" name="APPROVED"></el-tab-pane>
+      <el-tab-pane label="待接单" name="ASSIGNED"></el-tab-pane>
       <el-tab-pane label="进行中" name="IN_PROGRESS"></el-tab-pane>
       <el-tab-pane label="已完成" name="COMPLETED"></el-tab-pane>
       <el-tab-pane label="已取消" name="CANCELLED"></el-tab-pane>
@@ -273,6 +274,7 @@ export default {
       const map = {
         'PENDING': '待审核',
         'APPROVED': '已审核待派单',
+        'ASSIGNED': '待接单',
         'IN_PROGRESS': '进行中',
         'COMPLETED': '已完成',
         'CANCELLED': '已取消',
@@ -284,6 +286,7 @@ export default {
       const map = {
         'PENDING': 'warning',
         'APPROVED': 'info',
+        'ASSIGNED': 'warning',
         'IN_PROGRESS': 'primary',
         'COMPLETED': 'success',
         'CANCELLED': 'info',

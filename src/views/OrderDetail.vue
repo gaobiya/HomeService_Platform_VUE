@@ -92,6 +92,7 @@ export default {
       const map = {
         'PENDING': '待审核',
         'APPROVED': '已审核待派单',
+        'ASSIGNED': '待接单',
         'IN_PROGRESS': '进行中',
         'COMPLETED': '已完成',
         'CANCELLED': '已取消',
@@ -103,6 +104,7 @@ export default {
       const map = {
         'PENDING': 'warning',
         'APPROVED': 'info',
+        'ASSIGNED': 'warning',
         'IN_PROGRESS': 'primary',
         'COMPLETED': 'success',
         'CANCELLED': 'info',

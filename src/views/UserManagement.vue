@@ -37,7 +37,7 @@
         </template>
       </el-table-column>
       <el-table-column prop="phone" label="手机号" width="150"></el-table-column>
-      <el-table-column prop="createdAt" label="注册时间" width="180">
+      <el-table-column prop="createdAt" label="注册时间">
         <template slot-scope="scope">
           {{ formatDateTime(scope.row.createdAt) }}
         </template>
